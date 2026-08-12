@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1d4ed8">
+  <title>Tecnicatura · Gestión y Mantenimiento Industrial</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script>
+    if (localStorage.getItem('tecnicatura_dark') === '1') {
+      document.documentElement.classList.add('dark');
+    }
+  </script>
+</head>
+<body>
+  <!-- ============ INICIAR SESIÓN ============ -->
+  <div class="login-screen" id="loginScreen">
+    <div class="auth-card" id="authCard">
+      <img class="auth-banner" src="images/logo-escuela.png" alt="ENS Maestros Fundadores · Villa del Totoral">
+      <div class="auth-title" id="authTitle">Iniciar sesión</div>
+      <input type="email" id="authEmail" placeholder="Correo electrónico" autocomplete="email">
+      <div class="password-wrapper">
+        <input type="password" id="authPassword" placeholder="Contraseña" autocomplete="current-password">
+        <button type="button" class="password-toggle" id="authTogglePassword" aria-label="Mostrar contraseña">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <button type="button" class="auth-link" id="authForgot">¿Olvidaste tu contraseña?</button>
+      <div class="auth-message" id="authMessage"></div>
+      <button type="button" class="auth-btn primary" id="authSubmit">Iniciar sesión</button>
+      <button type="button" class="auth-btn secondary" id="authToggle">¿No tenés cuenta? Crear cuenta</button>
+    </div>
+
+    <div class="auth-card" id="resetCard" hidden>
+      <h2 class="auth-app">Nueva contraseña</h2>
+      <div class="auth-title">Elegí tu nueva contraseña</div>
+      <div class="password-wrapper">
+        <input type="password" id="resetPassword" placeholder="Nueva contraseña" autocomplete="new-password">
+        <button type="button" class="password-toggle" id="resetTogglePassword" aria-label="Mostrar contraseña">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <div class="auth-message" id="resetMessage"></div>
+      <button type="button" class="auth-btn primary" id="resetSubmit">Guardar contraseña</button>
+      <button type="button" class="auth-btn secondary" id="resetBack">Volver a iniciar sesión</button>
+    </div>
+  </div>
+
+  <!-- ============ MENÚ PRINCIPAL (secciones en grande) ============ -->
+  <div class="app" id="menuScreen" hidden>
+    <div class="portada">
+      <img class="portada-img" src="images/portada.jpg" alt="Portada de la Tecnicatura en Gestión y Mantenimiento Industrial">
+      <div class="portada-capa">
+        <div class="portada-acciones">
+          <button type="button" class="cuenta-btn" id="temaBtn" aria-label="Cambiar tema claro/oscuro">🌙</button>
+          <button type="button" class="cuenta-btn" id="cuentaBtn" aria-label="Mi cuenta">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+          </button>
+        </div>
+        <h1 class="portada-titulo">Tec. en GyM Industrial</h1>
+        <p class="portada-sub">Gestión y Mantenimiento Industrial</p>
+      </div>
+    </div>
+
+    <div class="menu-secciones">
+      <button type="button" class="menu-card" data-seccion="materias">
+        <span class="menu-icon">📚</span>
+        <span class="menu-text">
+          <span class="menu-titulo">Materias</span>
+          <span class="menu-desc">Agregá materias y mirá si estás al día con cada una</span>
+        </span>
+      </button>
+      <button type="button" class="menu-card" data-seccion="calendario">
+        <span class="menu-icon">📅</span>
+        <span class="menu-text">
+          <span class="menu-titulo">Próximas fechas</span>
+          <span class="menu-desc">Tareas vencidas, de hoy y de los próximos días</span>
+        </span>
+      </button>
+      <button type="button" class="menu-card" data-seccion="archivos">
+        <span class="menu-icon">📤</span>
+        <span class="menu-text">
+          <span class="menu-titulo">Archivos</span>
+          <span class="menu-desc">Subí fotos, videos o PDFs de cada materia</span>
+        </span>
+      </button>
+      <button type="button" class="menu-card" data-seccion="exportar">
+        <span class="menu-icon">💾</span>
+        <span class="menu-text">
+          <span class="menu-titulo">Exportar datos</span>
+          <span class="menu-desc">Descargá materias, tareas y archivos como CSV</span>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ============ PRÓXIMAS FECHAS (calendario de tareas) ============ -->
+  <div class="app" id="calendarioScreen" hidden>
+    <div class="header">
+      <h1>Próximas fechas</h1>
+      <button class="logout-btn" id="calendarioBackBtn">Menú</button>
+    </div>
+    <div id="calendarioList"></div>
+    <div class="form-msg" id="calendarioMsg"></div>
+  </div>
+
+  <!-- ============ EXPORTAR DATOS (CSV) ============ -->
+  <div class="app" id="exportarScreen" hidden>
+    <div class="header">
+      <h1>Exportar datos</h1>
+      <button class="logout-btn" id="exportarBackBtn">Menú</button>
+    </div>
+
+    <div class="card" id="exportarResumen"></div>
+
+    <div class="card">
+      <div class="section-title">
+        <h2>Materias</h2>
+        <span class="exportar-contador" id="materiasCount">0 seleccionadas</span>
+      </div>
+      <p class="exportar-desc">Elegí las materias que querés descargar (nombre, cuatrimestre, estado y cantidades).</p>
+      <div class="export-actions">
+        <button type="button" class="csv-btn" id="materiasTodos">Seleccionar todas</button>
+        <button type="button" class="csv-btn" id="materiasNinguno">Quitar todas</button>
+      </div>
+      <div class="check-list" id="materiasCheckList"></div>
+      <button type="button" class="add-btn" id="exportarMateriasBtn">Descargar seleccionadas (CSV)</button>
+      <div class="form-msg" id="materiasMsg"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <h2>Tareas</h2>
+        <span class="exportar-contador" id="tareasCount">0 seleccionadas</span>
+      </div>
+      <p class="exportar-desc">Elegí las tareas que querés descargar (materia, título, fecha límite y si está completada).</p>
+      <div class="export-actions">
+        <button type="button" class="csv-btn" id="tareasTodos">Seleccionar todas</button>
+        <button type="button" class="csv-btn" id="tareasNinguno">Quitar todas</button>
+      </div>
+      <div class="check-list" id="tareasCheckList"></div>
+      <button type="button" class="add-btn" id="exportarTareasBtn">Descargar seleccionadas (CSV)</button>
+      <div class="form-msg" id="tareasMsg"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <h2>Archivos</h2>
+        <span class="exportar-contador" id="archivosCount">0 seleccionados</span>
+      </div>
+      <p class="exportar-desc">Elegí los archivos que querés listar (materia, nombre y tipo). El archivo en sí no se descarga.</p>
+      <div class="export-actions">
+        <button type="button" class="csv-btn" id="archivosTodos">Seleccionar todos</button>
+        <button type="button" class="csv-btn" id="archivosNinguno">Quitar todos</button>
+      </div>
+      <div class="check-list" id="archivosCheckList"></div>
+      <button type="button" class="add-btn" id="exportarArchivosBtn">Descargar seleccionados (CSV)</button>
+      <div class="form-msg" id="archivosMsg"></div>
+    </div>
+  </div>
+
+  <!-- ============ MI CUENTA (cambiar contraseña y salir) ============ -->
+  <div class="app" id="cuentaScreen" hidden>
+    <div class="header">
+      <h1>Mi cuenta</h1>
+      <button class="logout-btn" id="cuentaBackBtn">Menú</button>
+    </div>
+
+    <div class="card cuenta-perfil">
+      <div class="cuenta-avatar">👤</div>
+      <div class="cuenta-email" id="cuentaEmail"></div>
+    </div>
+
+    <form class="card" id="passwordForm">
+      <h2>Cambiar contraseña</h2>
+      <div class="form-group">
+        <label for="cuentaNuevaPass">Nueva contraseña</label>
+        <input type="password" id="cuentaNuevaPass" autocomplete="new-password">
+      </div>
+      <div class="form-group">
+        <label for="cuentaNuevaPass2">Repetí la contraseña</label>
+        <input type="password" id="cuentaNuevaPass2" autocomplete="new-password">
+      </div>
+      <button type="submit" class="add-btn">Guardar contraseña</button>
+      <div class="form-msg" id="cuentaPassMsg"></div>
+    </form>
+
+    <button type="button" class="cancel-btn danger-outline" id="cuentaLogoutBtn">Salir de la cuenta</button>
+  </div>
+
+  <!-- ============ MATERIAS (grid + filtros) ============ -->
+  <div class="app" id="materiasScreen" hidden>
+    <div class="header">
+      <h1>Materias</h1>
+      <button class="logout-btn" id="materiasMenuBtn">Menú</button>
+    </div>
+
+    <button type="button" class="add-btn" id="agregarMateriaBtn">+ Agregar materia</button>
+
+    <div class="materias-grid" id="materiasGrid"></div>
+  </div>
+
+  <!-- ============ DETALLE DE MATERIA ============ -->
+  <div class="app" id="detalleScreen" hidden>
+    <div class="header">
+      <h1 id="detalleTitulo">Materia</h1>
+      <button class="logout-btn" id="detalleBackBtn">Materias</button>
+    </div>
+
+    <div class="detalle-semaforo" id="detalleSemaforo">🟢 Al día</div>
+
+    <div class="card">
+      <h2>Datos de la materia</h2>
+      <div class="form-group">
+        <label for="detalleNombre">Nombre</label>
+        <input type="text" id="detalleNombre" required>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="detalleCuatrimestre">Cuatrimestre</label>
+          <select id="detalleCuatrimestre">
+            <option value="">Sin definir</option>
+            <option value="1">1º</option><option value="2">2º</option>
+            <option value="3">3º</option><option value="4">4º</option>
+            <option value="5">5º</option><option value="6">6º</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="detalleEstado">Estado</label>
+          <select id="detalleEstado">
+            <option value="Cursando">Cursando</option>
+            <option value="Regular">Regular</option>
+            <option value="Aprobada">Aprobada</option>
+          </select>
+        </div>
+      </div>
+      <button type="button" class="add-btn" id="detalleGuardarBtn">Guardar cambios</button>
+      <button type="button" class="cancel-btn danger-outline" id="detalleEliminarBtn">Eliminar materia</button>
+      <div class="form-msg" id="detalleMsg"></div>
+    </div>
+
+    <form class="card" id="tareaForm">
+      <h2>Tareas</h2>
+      <div class="form-group">
+        <label for="tareaTitulo">Título</label>
+        <input type="text" id="tareaTitulo" placeholder="Ej. Trabajo práctico Nº 1" required>
+      </div>
+      <div class="form-group">
+        <label for="tareaFecha">Fecha límite (opcional)</label>
+        <input type="date" id="tareaFecha">
+      </div>
+      <button type="submit" class="add-btn">Agregar tarea</button>
+      <div class="form-msg" id="tareaMsg"></div>
+    </form>
+
+    <div class="card">
+      <h2>Lista de tareas</h2>
+      <div id="tareasList"></div>
+    </div>
+
+    <div class="card">
+      <h2>Material de estudio</h2>
+      <div class="form-group">
+        <label for="archivoInput">Imagen, video o PDF</label>
+        <input type="file" id="archivoInput" accept="image/*,video/*,application/pdf">
+      </div>
+      <button type="button" class="add-btn" id="subirBtn">Subir archivo</button>
+      <div class="form-msg" id="subirMsg"></div>
+    </div>
+
+    <div class="card">
+      <h2>Archivos subidos</h2>
+      <div id="archivosList"></div>
+    </div>
+  </div>
+
+  <!-- ============ SUBIR ARCHIVOS (elegir materia y subir archivos) ============ -->
+  <div class="app" id="archivosScreen" hidden>
+    <div class="header">
+      <h1>Subir archivos</h1>
+    </div>
+
+    <div class="card">
+      <h2>Elegí una materia</h2>
+      <div class="archivo-materias-list" id="archivosMateriasList"></div>
+    </div>
+
+    <form class="card" id="subirForm" hidden>
+      <h2 id="subirMateriaTitulo">—</h2>
+      <div class="form-group">
+        <label for="subirArchivoInput">Imagen, video o PDF. Podés elegir varios.</label>
+        <input type="file" id="subirArchivoInput" accept="image/*,video/*,application/pdf" multiple>
+      </div>
+      <button type="submit" class="add-btn" id="subirArchivosBtn">Subir archivos</button>
+      <div class="form-msg" id="subirArchivosMsg"></div>
+    </form>
+
+    <div class="card" id="archivosSubidosCard" hidden>
+      <h2>Archivos subidos</h2>
+      <div id="archivosSubidosList"></div>
+    </div>
+  </div>
+
+  <!-- ============ MODAL DE CONFIRMACIÓN ============ -->
+  <div class="modal-overlay" id="confirmModal" hidden>
+    <div class="modal-card">
+      <div class="modal-title" id="confirmTitle">Borrar</div>
+      <div class="modal-text" id="confirmText">¿Seguro que querés borrar este elemento?</div>
+      <div class="modal-buttons">
+        <button type="button" class="modal-btn cancel" id="confirmCancel">Cancelar</button>
+        <button type="button" class="modal-btn danger" id="confirmOk">Borrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MODAL AGREGAR / EDITAR MATERIA ============ -->
+  <div class="modal-overlay" id="materiaModal" hidden>
+    <div class="modal-card materia-modal">
+      <div class="modal-title" id="materiaModalTitulo">Agregar materia</div>
+      <div class="form-group">
+        <label for="modalMateriaNombre">Nombre</label>
+        <input type="text" id="modalMateriaNombre" placeholder="Ej. Mantenimiento Industrial">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="modalMateriaCuatrimestre">Cuatrimestre</label>
+          <select id="modalMateriaCuatrimestre">
+            <option value="">Sin definir</option>
+            <option value="1">1º</option><option value="2">2º</option>
+            <option value="3">3º</option><option value="4">4º</option>
+            <option value="5">5º</option><option value="6">6º</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="modalMateriaEstado">Estado</label>
+          <select id="modalMateriaEstado">
+            <option value="Cursando">Cursando</option>
+            <option value="Regular">Regular</option>
+            <option value="Aprobada">Aprobada</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-msg" id="materiaModalMsg"></div>
+      <div class="modal-buttons">
+        <button type="button" class="modal-btn cancel" id="materiaModalCancel">Cancelar</button>
+        <button type="button" class="modal-btn save" id="materiaModalOk">Agregar materia</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MENÚ DE NAVEGACIÓN (Inicio · Materias · Archivos) ============ -->
+  <nav class="bottom-nav" id="bottomNav" hidden>
+    <button type="button" class="nav-item" data-nav="menu">
+      <span class="nav-icon">☰</span>
+      <span class="nav-label">Menú</span>
+    </button>
+    <button type="button" class="nav-item" data-nav="materias">
+      <span class="nav-icon">📚</span>
+      <span class="nav-label">Materias</span>
+    </button>
+    <button type="button" class="nav-item" data-nav="calendario">
+      <span class="nav-icon">📅</span>
+      <span class="nav-label">Fechas</span>
+    </button>
+    <button type="button" class="nav-item" data-nav="archivos">
+      <span class="nav-icon">📤</span>
+      <span class="nav-label">Archivos</span>
+    </button>
+  </nav>
+
+  <!-- ============ SCRIPTS (en este orden) ============ -->
+  <script src="js/config.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/materias.js"></script>
+  <script src="js/archivos.js"></script>
+  <script src="js/calendario.js"></script>
+  <script src="js/exportar.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/supabase-init.js"></script>
+</body>
+</html>
